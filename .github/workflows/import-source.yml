@@ -2,9 +2,9 @@ name: Materialize Sweety source
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "sweety-source.tar.part-06"
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,11 +15,18 @@ concurrency:
 
 jobs:
   materialize:
+    if: contains(github.event.head_commit.message, 'trigger source materialization') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Verify archive parts
+        shell: bash
+        run: |
+          set -euo pipefail
+          for part in 00 01 02 03 04 05 06; do test -s "sweety-source.tar.part-$part"; done
 
       - name: Extract the prepared project
         shell: bash
