@@ -79,7 +79,7 @@ After running the seed script or completing a Vercel deployment:
 - Email: `demo@sweety.test`
 - Password: `SweetyDemo123!`
 
-The script creates or updates 4 synthetic readings on each of 5 dates in the previous calendar month and 5 recent dates in the current month (including today). This fills the previous-month and month-to-date reports and all four slots on the daily report. Re-running the script safely updates the same demo user's sample rows without deleting other users' data. The account is for assessment demonstrations only; do not reuse its password for a real account.
+The script creates or updates 4 synthetic readings on each of 5 dates in the previous calendar month and 4 recent past dates in the current month. For today it creates 3 readings and deliberately leaves the After dinner slot open for the assessment demo. Re-running the script safely updates the same demo user's sample rows and resets today's After dinner slot without deleting other users' data. The account is for assessment demonstrations only; do not reuse its password for a real account.
 
 ## Vercel + Neon deployment
 

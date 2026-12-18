@@ -49,7 +49,9 @@ const slots = [
 
 const samples = sampleDates.flatMap((date, dayIndex) => {
   const variation = ((dayIndex % 5) - 2) * 3;
-  return slots.map(({ slot, base }) => ({
+  // Keep today's After dinner slot open so the demo can exercise the create flow.
+  const daySlots = date === today ? slots.slice(0, 3) : slots;
+  return daySlots.map(({ slot, base }) => ({
     date,
     slot,
     value: base + variation
@@ -82,9 +84,18 @@ try {
     );
   }
 
+  // Clear a previously seeded After dinner row for today as well, so reruns
+  // remain idempotent and today's fourth slot is always available to demo.
+  await client.query(
+    `DELETE FROM readings
+     WHERE user_id = $1 AND reading_date = $2 AND slot = 'after_dinner'`,
+    [userId, today]
+  );
+
   await client.query('COMMIT');
   console.log(`Seeded demo account: ${email} / ${password}`);
   console.log(`Created or updated ${samples.length} synthetic readings across ${sampleDates.length} dates.`);
+  console.log(`Left today's After dinner slot open for the create-reading demo.`);
   console.log(`Demo date range: ${sampleDates[0]} to ${today} (IST).`);
 } catch (error) {
   await client.query('ROLLBACK').catch(() => {});
