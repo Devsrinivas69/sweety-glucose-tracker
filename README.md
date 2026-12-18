@@ -30,7 +30,7 @@ sweety-glucose-tracker/
 ├── client/                 # React + Vite application
 ├── docs/                   # Deployment and demo guide
 ├── docker-compose.yml      # Local PostgreSQL service
-├── scripts/                # Playwright demo recorder
+├── scripts/                # Build and Playwright demo helpers
 ├── server/
 │   ├── src/
 │   │   ├── config/         # Environment and database setup
@@ -39,7 +39,7 @@ sweety-glucose-tracker/
 │   │   ├── services/       # Reading and report business rules
 │   │   └── utils/          # Validation and date helpers
 │   ├── migrations/         # PostgreSQL schema
-│   ├── scripts/            # Demo data seeding
+│   ├── scripts/            # Migration and demo-data seeding
 │   └── tests/
 └── .env.example
 ```
@@ -74,12 +74,16 @@ The Vite development server proxies `/api` requests to the Express API. For Verc
 
 ## Demo account
 
-After running the seed script:
+After running the seed script or completing a Vercel deployment:
 
 - Email: `demo@sweety.test`
 - Password: `SweetyDemo123!`
 
-This account is intended for local assessment demonstrations only. Do not use the sample password in production.
+The script creates or updates 4 synthetic readings on each of 5 dates in the previous calendar month and 5 recent dates in the current month (including today). This fills the previous-month and month-to-date reports and all four slots on the daily report. Re-running the script safely updates the same demo user's sample rows without deleting other users' data. The account is for assessment demonstrations only; do not reuse its password for a real account.
+
+## Vercel + Neon deployment
+
+The Vercel build command is `npm run vercel:build`. It checks that `DATABASE_URL` and a `JWT_SECRET` of at least 32 characters exist, applies the idempotent PostgreSQL schema migration, seeds the synthetic demo account and readings, then builds the React frontend. Connect Neon to both Production and Preview environments and set `JWT_SECRET` in both environments before deploying. The migration and seed scripts are also available for manual/local use as shown above.
 
 ## API overview
 
@@ -98,7 +102,7 @@ Reading and report endpoints require `Authorization: Bearer <token>`.
 
 ## Environment variables
 
-See `.env.example` for every server variable. Keep real secrets in `server/.env`; never commit them. `VITE_API_BASE_URL` is optional and only needed when the frontend and API are deployed separately.
+See `.env.example` for every server variable. Keep real secrets in Vercel Project Settings or local `server/.env`; never commit them. `VITE_API_BASE_URL` is optional and only needed when the frontend and API are deployed separately.
 
 ## Assessment assumptions and notes
 
@@ -120,7 +124,7 @@ See [`docs/demo-walkthrough.md`](docs/demo-walkthrough.md) and [`docs/demo-narra
 - Add accessibility audits and broader end-to-end browser coverage.
 - Add exportable PDF/CSV reports and configurable reminders.
 
-## Vercel deployment and demo recording
+## Deployment and demo recording
 
 See [`docs/vercel-deployment.md`](docs/vercel-deployment.md) for the Vercel + Neon PostgreSQL setup and [`docs/windows-local-setup.md`](docs/windows-local-setup.md) for Windows 11 commands and the final push sequence. Vercel serves the React build and the Express API from a catch-all Node.js Function at `api/[...path].js`.
 
