@@ -13,7 +13,8 @@
   "scripts": {
     "dev": "concurrently \"npm run dev --workspace server\" \"npm run dev --workspace client\"",
     "test": "npm test --workspace server",
-    "build": "npm run build --workspace client"
+    "build": "npm run build --workspace client",
+    "vercel:build": "node scripts/vercel-build.js"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
