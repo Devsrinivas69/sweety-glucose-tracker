@@ -1,0 +1,37 @@
+name: Import prepared Sweety source history
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sweety-source.bundle.gz.b64"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sweety-source-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Import the prepared Git history
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 --decode sweety-source.bundle.gz.b64 | gzip -dc > /tmp/sweety.bundle
+          git fetch /tmp/sweety.bundle refs/heads/main:refs/remotes/prepared/main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --allow-unrelated-histories --no-edit -X theirs refs/remotes/prepared/main
+          rm -f sweety-source.bundle.gz.b64
+          git add -A
+          git commit -m "chore: remove temporary source transfer bundle" || true
+          git push origin main
