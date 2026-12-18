@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+server/.env
+dist/
+coverage/
+artifacts/
+__pycache__/
+*.py[cod]
+.DS_Store
+npm-debug.log*
